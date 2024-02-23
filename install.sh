@@ -20,12 +20,11 @@ sudo fc-cache -fv
 #Links
 #ZSH
 HOME_DIR=/home/$USER
-ln .zshrc "$HOME_DIR"
+ln -sfvr .zshrc "$HOME_DIR"/.zshrc
 
 export XDG_CONFIG_HOME="$HOME"/.config
 
-mkdir -p "$XDG_CONFIG_HOME"/nvim
-ln -sf "$PWD/nvim" "$XDG_CONFIG_HOME"/nvim
+ln -sfvr ./nvim "$XDG_CONFIG_HOME"
 
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM"/plugins/zsh-syntax-highlighting

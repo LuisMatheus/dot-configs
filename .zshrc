@@ -10,6 +10,7 @@ fi
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
+export JAVA_HOME=/usr/lib/jvm/jre-17-openjdk/
 
 alias c="clear"
 alias grep="grep --color=auto"

@@ -1,8 +1,6 @@
 return {
 	"ahmedkhalf/project.nvim",
-	opts = {
-		manual_mode = true,
-	},
+	opts = {},
 	event = "VeryLazy",
 	config = function(_, opts)
 		require("project_nvim").setup({
@@ -18,7 +16,7 @@ return {
 
 			-- All the patterns used to detect root dir, when **"pattern"** is in
 			-- detection_methods
-			patterns = { ".git", "_darcs", ".hg", ".bzr", ".svn", "Makefile", "package.json" },
+			patterns = { ".git", "_darcs", ".hg", ".bzr", ".svn", "Makefile", "package.json", "pom.xml" },
 
 			-- Table of lsp clients to ignore by name
 			-- eg: { "efm", ... }
@@ -26,10 +24,10 @@ return {
 
 			-- Don't calculate root dir on specific directories
 			-- Ex: { "~/.cargo/*", ... }
-			exclude_dirs = {},
+			exclude_dirs = { "^node_modules" },
 
 			-- Show hidden files in telescope
-			show_hidden = false,
+			show_hidden = true,
 
 			-- When set to false, you will get a message when project.nvim changes your
 			-- directory.
