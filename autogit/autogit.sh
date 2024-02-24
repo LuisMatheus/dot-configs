@@ -1,5 +1,8 @@
 #!/bin/bash
 
+script_path=$(dirname "$0")
+
+cd "$script_path" || exit
 cd ..
 
 status=$(git status)

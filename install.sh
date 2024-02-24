@@ -8,7 +8,19 @@ sudo dnf -y install dnf-plugins-core
 sudo dnf config-manager --add-repo https://download.docker.com/linux/fedora/docker-ce.repo
 
 #install dependencies
-sudo dnf install -y gcc zsh neovim npm nodejs python3-pip unzip cifs-utils btop cargo rust ripgrep fd-find java-1.8.0-openjdk java-11-openjdk java-17-openjdk eza curl cmake docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin lazygit
+sudo dnf install -y cronie gcc zsh neovim npm nodejs python3-pip unzip cifs-utils btop cargo rust ripgrep fd-find java-1.8.0-openjdk java-11-openjdk java-17-openjdk eza curl cmake docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin lazygit
+
+HOME_DIR=/home/$USER
+CONFIG_HOME="$HOME"/.config
+CUR_DIR=$(dirname "$0")
+
+#setup cronie and schedule autogit
+sudo systemctl enable crond --now
+echo "0 0 * * * $USER $CUR_DIR/autogit/autogit.sh" | sudo tee -a /etc/crontab >/dev/null
+
+#Links
+ln -sfvr .zshrc "$HOME_DIR"/.zshrc
+ln -sfvr ./nvim "$CONFIG_HOME"
 
 #Nerd fonts
 sudo mkdir /usr/share/fonts/3270
@@ -16,16 +28,6 @@ curl --create-dirs -OL --output-dir /tmp/font https://github.com/ryanoasis/nerd-
 unzip /tmp/font/3270.zip -d /tmp/font
 sudo mv /tmp/font/*.ttf /usr/share/fonts/3270
 sudo fc-cache -fv
-
-#Links
-#ZSH
-HOME_DIR=/home/$USER
-ln -sfvr .zshrc "$HOME_DIR"/.zshrc
-
-export XDG_CONFIG_HOME="$HOME"/.config
-
-ln -sfvr ./nvim "$XDG_CONFIG_HOME"
-
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM"/plugins/zsh-syntax-highlighting
 git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"/themes/powerlevel10k
