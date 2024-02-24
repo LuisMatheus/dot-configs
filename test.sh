@@ -1,0 +1,15 @@
+#!/bin/bash
+
+CUR_DIR=$(dirname "$0")
+sudo chmod +x "$CUR_DIR/autogit/autogit.sh"
+sudo sed -i "s|ExecStart=.*|ExecStart=/bin/bash $CUR_DIR/autogit/autogit.sh|" "$CUR_DIR/autogit/autogit.service"
+sudo sed -i "s|User=.*|User=$USER|" "$CUR_DIR/autogit/autogit.service"
+
+sudo cp "$CUR_DIR/autogit/autogit.service" "/etc/systemd/system/"
+sudo cp "$CUR_DIR/autogit/autogit.timer" "/etc/systemd/system/"
+sudo ln -s /etc/systemd/system/autogit.service /etc/systemd/system/multi-user.target.wants/autogit.service
+sudo ln -s /etc/systemd/system/autogit.timer /etc/systemd/system/timers.target.wants/autogit.timer
+
+sudo systemctl daemon-reload
+sudo systemctl enable autogit.service --now
+sudo systemctl enable autogit.timer --now
