@@ -16,6 +16,7 @@ CUR_DIR=$(dirname "$0")
 
 #setup cronie and schedule autogit
 sudo systemctl enable crond --now
+chmod +x $CUR_DIR/autogit/autogit.sh
 echo "0 0 * * * $USER $CUR_DIR/autogit/autogit.sh" | sudo tee -a /etc/crontab >/dev/null
 
 #Links
