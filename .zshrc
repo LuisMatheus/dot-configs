@@ -34,7 +34,7 @@ function venv {
 }
 
 alias c="clear"
-alias t="exa -aTL=3 --color=auto --group-directories-first --icons --git-ignore --ignore-glob='.git|node_modules';"
+alias t="exa -aTL=2 --color=auto --group-directories-first --icons --git-ignore --ignore-glob='.git|node_modules';"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
