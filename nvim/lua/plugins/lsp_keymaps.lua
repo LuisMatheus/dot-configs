@@ -23,6 +23,11 @@ return {
 					{ "<leader>cS", "<cmd>TermExec cmd='mvn clean install spring-boot:run'<CR>", desc = "Start Spring Boot" },
 				},
 			},
+			bashls = {
+				keys = {
+					{ "<leader>cS", "<cmd>TermExec cmd='bash %'<CR>", desc = "Start Bash" },
+				},
+			},
 		},
 	},
 }
