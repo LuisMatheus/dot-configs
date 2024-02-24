@@ -13,6 +13,9 @@ export ZSH="$HOME/.oh-my-zsh"
 export JAVA_HOME=/usr/lib/jvm/jre-17-openjdk/
 export EDITOR=nvim
 
+alias vi="nvim"
+alias svi="sudoedit"
+
 alias c="clear"
 alias grep="grep --color=auto"
 alias egrep="egrep --color=auto"
