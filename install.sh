@@ -8,16 +8,24 @@ sudo dnf -y install dnf-plugins-core
 sudo dnf config-manager --add-repo https://download.docker.com/linux/fedora/docker-ce.repo
 
 #install dependencies
-sudo dnf install -y cronie gcc zsh neovim npm nodejs python3-pip unzip cifs-utils btop cargo rust ripgrep fd-find java-1.8.0-openjdk java-11-openjdk java-17-openjdk eza curl cmake docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin lazygit
+sudo dnf install -y gcc zsh neovim npm nodejs python3-pip unzip cifs-utils btop cargo rust ripgrep fd-find java-1.8.0-openjdk java-11-openjdk java-17-openjdk eza curl cmake docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin lazygit
 
 HOME_DIR=/home/$USER
 CONFIG_HOME="$HOME"/.config
 CUR_DIR=$(dirname "$0")
 
-#setup cronie and schedule autogit
-sudo systemctl enable crond --now
-chmod +x "$CUR_DIR"/autogit/autogit.sh
-echo "0 0 * * * $USER $CUR_DIR/autogit/autogit.sh" | sudo tee -a /etc/crontab >/dev/null
+#setup timer and autogit
+git config --global --add safe.directory "$CUR_DIR"
+sudo chmod root:root "$CUR_DIR"/autogit/autogit.sh
+sudo sed -i "s|ExecStart=.*|ExecStart=$CUR_DIR/autogit/autogit.sh|" "$CUR_DIR/autogit/autogit.service"
+sudo cp "$CUR_DIR/autogit/autogit.service" "/etc/systemd/system/"
+sudo cp "$CUR_DIR/autogit/autogit.timer" "/etc/systemd/system/"
+sudo ln -s /etc/systemd/system/autogit.service /etc/systemd/system/multi-user.target.wants/autogit.service
+sudo ln -s /etc/systemd/system/autogit.timer /etc/systemd/system/timers.target.wants/autogit.timer
+
+sudo systemctl daemon-reload
+sudo systemctl enable autogit.service --now
+sudo systemctl enable autogit.timer --now
 
 #Links
 ln -sfvr .zshrc "$HOME_DIR"/.zshrc

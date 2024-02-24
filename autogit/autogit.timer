@@ -1,0 +1,11 @@
+[Unit]
+Description=AutoGit Timer
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+# Adjust the schedule as needed, e.g., OnCalendar=hourly for hourly execution
+
+[Install]
+WantedBy=timers.target
+
