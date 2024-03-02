@@ -17,6 +17,7 @@ vim.api.nvim_set_keymap("n", "<S-s>", ":%sm///g<Left><Left><Left>", { noremap = 
 vim.api.nvim_set_keymap("n", "d", '"_d', { noremap = true, silent = true })
 vim.api.nvim_set_keymap("n", "<Del>", '"_d', { noremap = true, silent = true })
 vim.api.nvim_set_keymap("n", "<leader>bn", ":enew<cr>", { desc = "New buffer", noremap = true, silent = true })
+vim.api.nvim_set_keymap("n", "p", '"0p', { desc = "New buffer", noremap = true, silent = true })
 
 -- Visual mode keybindings
 vim.api.nvim_set_keymap("x", "<", "<gv", { noremap = true, silent = true })

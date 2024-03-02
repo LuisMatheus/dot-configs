@@ -1,5 +1,7 @@
 #!/bin/bash
 
+sudo dnf update -y
+
 #setup lazygit
 sudo dnf copr enable atim/lazygit -y
 
@@ -13,6 +15,7 @@ sudo dnf install -y gcc zsh neovim npm nodejs python3-pip unzip cifs-utils btop 
 HOME_DIR=/home/$USER
 CONFIG_HOME="$HOME"/.config
 CUR_DIR=$(dirname "$0")
+ZSH_CUSTOM="$HOME"/.oh-my-zsh/custom
 
 #setup timer and autogit
 sudo chmod +x "$CUR_DIR/autogit/autogit.sh"
@@ -33,14 +36,16 @@ ln -sfvr .zshrc "$HOME_DIR"/.zshrc
 ln -sfvr ./nvim "$CONFIG_HOME"
 
 #Nerd fonts
-sudo mkdir /usr/share/fonts/3270
-curl --create-dirs -OL --output-dir /tmp/font https://github.com/ryanoasis/nerd-fonts/releases/download/v3.1.1/3270.zip
-unzip /tmp/font/3270.zip -d /tmp/font
-sudo mv /tmp/font/*.ttf /usr/share/fonts/3270
+sudo mkdir /usr/share/fonts/terminus
+curl --create-dirs -OL --output-dir /tmp/font https://github.com/ryanoasis/nerd-fonts/releases/download/v3.1.1/Terminus.zip
+unzip /tmp/font/Terminus.zip -d /tmp/font
+sudo mv /tmp/font/*.ttf /usr/share/fonts/terminus
 sudo fc-cache -fv
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+
+mkdir -p "$ZSH_CUSTOM"
 git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM"/plugins/zsh-syntax-highlighting
 git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"/themes/powerlevel10k
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 p10k configure
 
 #Enable docker
