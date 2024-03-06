@@ -5,3 +5,5 @@ local opt = vim.opt
 
 opt.expandtab = false
 opt.shell = "/bin/zsh"
+opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+opt.foldmethod = "expr"
