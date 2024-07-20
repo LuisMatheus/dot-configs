@@ -11,7 +11,6 @@ CUR_DIR="$(
 sudo chmod +x "$CUR_DIR/autogit.sh"
 sudo sed -i "s|ExecStart=.*|ExecStart=/bin/bash $CUR_DIR/autogit.sh|" "$CUR_DIR/autogit.service"
 sudo sed -i "s|User=.*|User=$USER|" "$CUR_DIR/autogit.service"
-sudo sed -i "s|Group=.*|Group=$USER|" "$CUR_DIR/autogit.service"
 
 ln -sfvr ./autogit.service "$CONFIG_HOME/systemd/user/"
 ln -sfvr ./autogit.timer "$CONFIG_HOME/systemd/user/"
