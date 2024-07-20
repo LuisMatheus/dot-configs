@@ -7,38 +7,27 @@ fi
 
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
+ZSH_TMUX_AUTOSTART=true
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
-export JAVA_HOME=/usr/lib/jvm/jre-17-openjdk/
-export EDITOR=nvim
+export PATH="$HOME/.local/bin:$PATH"
+export PENTAHO_JAVA_HOME="/lib/jvm/jre-11-openjdk"
+export PENTAHO_DI_JAVA_OPTIONS=" -Xms2g -Xmx6g"
+export EDITOR='nvim'
+export VISUAL='nvim'
 
-alias vi="nvim"
-alias svi="sudoedit"
-
+alias fzf="fzf  --layout reverse --info inline --preview 'bat -n --color=always {}' --preview-window right,60,border-horizontal --bind 'enter:become(nvim {})'"
+alias vif="fd --type f --hidden --absolute-path --exclude 'node_modules/*' --exclude 'venv/*' --exclude 'target/*' --exclude 'bin/*' --exclude '*.log' --exclude '__pycache__' --exclude 'dist/*' --exclude 'build/*' --exclude 'out/*'  | fzf  --layout reverse --info inline --preview 'bat -n --color=always {}' --preview-window right,60,border-horizontal --bind 'enter:become(nvim {})'"
+alias sedit=sudoedit
+alias kubectl="minikube kubectl --"
+alias pentaho="bash ~/Documents/pentaho/data-integration/spoon.sh"
+alias venvc="python3 -m venv venv"
+alias venva="source ./venv/bin/activate"
+alias venvd="deactivate"
+alias t="exa -RTX --icons --level=2 --git-ignore --git"
+alias dockers="docker ps -aq | xargs docker stop | xargs docker rm"
 alias c="clear"
-alias grep="grep --color=auto"
-alias egrep="egrep --color=auto"
-
-export gf="git fetch --all --prune"
-export gp="git pull"
-export gcm="git commit -m"
-export ga="git add"
-export gaa="git add --all"
-export gco="git checkout"
-export gcob="git checkout -b"
-
-#Auto activate venv
-function venv {
-  if [ -z "$VIRTUAL_ENV" ]; then
-    source .venv/bin/activate
-  else
-    deactivate
-  fi
-}
-
-alias c="clear"
-alias t="exa -aTL=2 --color=auto --group-directories-first --icons --git-ignore --ignore-glob='.git|node_modules';"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
@@ -106,7 +95,7 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git zsh-syntax-highlighting)
+plugins=(git tmux zsh-autosuggestions zsh-syntax-highlighting)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -135,6 +124,26 @@ source $ZSH/oh-my-zsh.sh
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
+
+# Check if .pyenv exists
+if [ -d "$HOME/.pyenv" ]; then
+
+    # Export PYENV_ROOT
+    export PYENV_ROOT="$HOME/.pyenv"
+
+    # Add $PYENV_ROOT/bin to PATH if it exists
+    if [ -d "$PYENV_ROOT/bin" ]; then
+        export PATH="$PYENV_ROOT/bin:$PATH"
+    fi
+
+    # Initialize pyenv
+    eval "$(pyenv init --path)"
+
+    # Initialize pyenv-virtualenv
+    eval "$(pyenv virtualenv-init -)"
+else
+fi
+
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
