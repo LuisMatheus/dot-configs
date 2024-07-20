@@ -5,7 +5,7 @@ After=network.target
 [Service]
 Type=simple
 User=matheus
-ExecStart=/bin/bash /home/matheus/dot_configs/autogit/autogit.sh
+ExecStart=/bin/bash /home/matheus/dot-configs/autogit/autogit.sh
 
 [Install]
 WantedBy=multi-user.target

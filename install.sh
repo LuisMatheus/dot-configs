@@ -22,7 +22,7 @@ target_subfolder="autogit"
 install_script="$target_subfolder/install.sh"
 if [[ -f "$install_script" ]]; then
     echo "Executing $install_script in $target_subfolder"
-    (cd "$target_subfolder" && bash "./install.sh")
+    (cd "$target_subfolder" && chmod +x "./install.sh" && bash "./install.sh")
 else
 
 #Links
