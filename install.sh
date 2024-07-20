@@ -14,7 +14,6 @@ sudo dnf install -y gcc zsh neovim npm nodejs python3-pip unzip cifs-utils btop 
 
 HOME_DIR=/home/$USER
 CONFIG_HOME="$HOME"/.config
-CUR_DIR=$(dirname "$0")
 ZSH_CUSTOM="$HOME"/.oh-my-zsh/custom
 
 #autogit
@@ -26,7 +25,7 @@ if [[ -f "$install_script" ]]; then
 else
 
 #Links
-ln -sfvr .zshrc "$HOME_DIR"/.zshrc
+ln -sfvr .zshrc "$HOME_DIR"
 ln -sfvr ./nvim "$CONFIG_HOME"
 ln -sfvr ./hypr "$CONFIG_HOME"
 ln -sfvr ./waybar "$CONFIG_HOME"
