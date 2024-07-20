@@ -28,6 +28,18 @@ return {
 					{ "<leader>cS", "<cmd>TermExec cmd='bash %'<CR>", desc = "Start Bash" },
 				},
 			},
+			pyright = {
+				keys = {
+					{ "<leader>cS", "<cmd>TermExec cmd='python3 %'<CR>", desc = "Start Python" },
+					{ "<leader>cE", "<cmd>!pip freeze > requirements.txt <CR>", desc = "Export requirements" },
+					{ "<leader>cI", "<cmd>TermExec cmd='pip install -r requirements.txt' <CR>", desc = "Import requirements" },
+				},
+			},
+			metals = {
+				keys = {
+					{ "<leader>cS", "<cmd>TermExec cmd='sbt run' <CR>", desc = "Run sbt" },
+				},
+			},
 		},
 	},
 }

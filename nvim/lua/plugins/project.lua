@@ -24,7 +24,7 @@ return {
 
 			-- Don't calculate root dir on specific directories
 			-- Ex: { "~/.cargo/*", ... }
-			exclude_dirs = { "^node_modules" },
+			exclude_dirs = { "^node_modules", "^venv", "^target" },
 
 			-- Show hidden files in telescope
 			show_hidden = true,
