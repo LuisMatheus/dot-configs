@@ -28,6 +28,7 @@ alias venvd="deactivate"
 alias t="exa -RTX --icons --level=2 --git-ignore --git"
 alias dockers="docker ps -aq | xargs docker stop | xargs docker rm"
 alias c="clear"
+alias cfg="nvim ~/dot-configs/"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
