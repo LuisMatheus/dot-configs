@@ -10,7 +10,10 @@ sudo dnf -y install dnf-plugins-core
 sudo dnf config-manager --add-repo https://download.docker.com/linux/fedora/docker-ce.repo
 
 #install dependencies
-sudo dnf install -y gcc zsh neovim npm nodejs python3-pip unzip cifs-utils btop cargo rust ripgrep fd-find java-1.8.0-openjdk java-11-openjdk java-17-openjdk eza curl cmake docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin lazygit hyprland waybar wlogout rofi dunst
+sudo dnf install -y gcc zsh neovim npm nodejs python3-pip unzip cifs-utils btop cargo rust ripgrep fd-find \
+	java-1.8.0-openjdk java-11-openjdk java-17-openjdk eza curl cmake docker-ce docker-ce-cli containerd.io \
+	docker-buildx-plugin docker-compose-plugin lazygit hyprland waybar wlogout dunst alacritty grim slurp swappy \
+	wl-clipboard
 
 HOME_DIR=/home/$USER
 CONFIG_HOME="$HOME"/.config
@@ -37,8 +40,10 @@ ln -sfvr .zshrc "$HOME_DIR"
 ln -sfvr ./nvim "$CONFIG_HOME"
 ln -sfvr ./hypr "$CONFIG_HOME"
 ln -sfvr ./waybar "$CONFIG_HOME"
-ln -sfvr ./rofi "$CONFIG_HOME"
+ln -sfvr ./wofi "$CONFIG_HOME"
 ln -sfvr ./dunst "$CONFIG_HOME"
+ln -sfvr ./alacritty "$CONFIG_HOME"
+ln -sfvr ./swappy "$CONFIG_HOME"
 
 mkdir -p "$ZSH_CUSTOM"
 git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM"/plugins/zsh-syntax-highlighting

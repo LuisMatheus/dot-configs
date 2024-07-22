@@ -9,10 +9,11 @@ return {
 	{ "sainnhe/edge" },
 	{ "folke/tokyonight.nvim", lazy = false },
 	{ "dasupradyumna/midnight.nvim", lazy = false },
+	{ "EdenEast/nightfox.nvim", lazy = false }, -- lazy
 	{
 		"LazyVim/LazyVim",
 		opts = {
-			colorscheme = "midnight",
+			colorscheme = "nightfox",
 		},
 	},
 }
