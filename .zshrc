@@ -29,7 +29,7 @@ alias t="exa -RTX --icons --level=2 --git-ignore --git"
 alias dockers="docker ps -aq | xargs docker stop | xargs docker rm"
 alias c="clear"
 alias cfg="nvim ~/dot-configs/"
-alias rpcs3=".~/Downloads/rpcs3-v0.0.33-16982-d379dd4c_linux64.AppImage"
+alias rpcs3=".~/Dokumente/rpcs3-v0.0.33-16982-d379dd4c_linux64.AppImage"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
