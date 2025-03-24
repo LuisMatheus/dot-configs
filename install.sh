@@ -16,7 +16,7 @@ sudo dnf config-manager --add-repo https://download.docker.com/linux/fedora/dock
 sudo dnf install -y gcc zsh neovim npm nodejs python3-pip unzip cifs-utils btop cargo rust ripgrep fd-find \
 	java-1.8.0-openjdk java-11-openjdk java-17-openjdk eza curl cmake docker-ce docker-ce-cli containerd.io \
 	docker-buildx-plugin docker-compose-plugin lazygit hyprland waybar wlogout alacritty grim slurp swappy \
-	wl-clipboard SwayNotificationCenter
+	wl-clipboard SwayNotificationCenter hyprpaper
 
 
 HOME_DIR=/home/$USER
@@ -36,7 +36,6 @@ if [[ -f "$install_script" ]]; then
     (cd "$target_subfolder" && chmod +x "./install.sh" && bash "./install.sh")
 else
 
-
 sed -i "s|cfg=.*|cfg=nvim $CUR_DIR|" ./zshrc
 
 #Links
@@ -48,6 +47,16 @@ ln -sfvr ./wofi "$CONFIG_HOME"
 ln -sfvr ./swaync "$CONFIG_HOME"
 ln -sfvr ./alacritty "$CONFIG_HOME"
 ln -sfvr ./swappy "$CONFIG_HOME"
+ln -sfvr ./wallpaper "$CONFIG_HOME"
+
+
+#Daily wallpaper
+target_subfolder="wallpaper"
+install_script="$target_subfolder/install.sh"
+if [[ -f "$install_script" ]]; then
+    echo "Executing $install_script in $target_subfolder"
+    (cd "$target_subfolder" && chmod +x "./install.sh" && bash "./install.sh")
+else
 
 #Enable docker
 #sudo systemctl enable docker --now

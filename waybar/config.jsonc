@@ -2,7 +2,6 @@
 {
 	// "layer": "top", // Waybar at top layer
 	// "position": "bottom", // Waybar position (top|bottom|left|right)
-	"height": 30, // Waybar height (to be removed for auto height)
 	// "width": 1280, // Waybar width
 	"spacing": 2, // Gaps between modules (4px)
 	// Choose the order of the modules
@@ -64,7 +63,6 @@
 		"sort-by-number": true
 	},
 	"mpris": {
-		"max-length": 45,
 		"format": " : {player_icon} {dynamic}",
 		"format-paused": " : {status_icon} {dynamic}",
 		"player-icons": {
@@ -74,7 +72,8 @@
 		},
 		"status-icons": {
 			"paused": " "
-		}
+		},
+		"max-length": 90
 	},
 	"idle_inhibitor": {
 		"format": "{icon}",
