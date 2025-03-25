@@ -13,5 +13,5 @@ ln -sfvr ./systemd/wallpaper.service "$CONFIG_HOME/systemd/user/"
 ln -sfvr ./systemd/wallpaper.timer "$CONFIG_HOME/systemd/user/"
 
 systemctl --user daemon-reload
-systemctl --user start wallpaper.service
-systemctl --user start wallpaper.timer
+systemctl --user enable wallpaper.service --now
+systemctl --user enable wallpaper.timer --now

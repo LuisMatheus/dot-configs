@@ -15,5 +15,5 @@ ln -sfvr ./autogit.service "$CONFIG_HOME/systemd/user/"
 ln -sfvr ./autogit.timer "$CONFIG_HOME/systemd/user/"
 
 systemctl --user daemon-reload
-systemctl --user start autogit.service
-systemctl --user start autogit.timer
+systemctl --user enable autogit.service --now
+systemctl --user enable autogit.timer --now
