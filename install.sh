@@ -34,6 +34,9 @@ if [[ -f "$install_script" ]]; then
     (cd "$target_subfolder" && chmod +x "./install.sh" && bash "./install.sh")
 fi
 
+#Init submodules (clone the doom config)
+git -C "$CUR_DIR" submodule update --init --recursive
+
 #Links
 ln -sfvr .bashrc "$HOME_DIR"
 ln -sfvr ./doom "$CONFIG_HOME"

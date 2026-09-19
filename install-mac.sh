@@ -36,6 +36,9 @@ else
     echo "Skipping autogit (systemd not available on macOS)"
 fi
 
+#Init submodules (clone the doom config)
+git -C "$CUR_DIR" submodule update --init --recursive
+
 #Links
 ln -sfvr .bashrc "$HOME_DIR"
 ln -sfvr ./doom "$CONFIG_HOME"
