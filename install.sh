@@ -9,10 +9,15 @@ sudo dnf copr enable atim/lazygit -y
 sudo dnf -y install dnf-plugins-core
 sudo dnf config-manager --add-repo https://download.docker.com/linux/fedora/docker-ce.repo
 
+#setup hashicorp (terraform-ls); DNF5 replaced config-manager --add-repo, so fetch the repo file directly
+sudo curl -o /etc/yum.repos.d/hashicorp.repo https://rpm.releases.hashicorp.com/fedora/hashicorp.repo
+
 #install dependencies
 sudo dnf install -y gcc emacs neovim npm nodejs python3-pip unzip cifs-utils btop cargo rust ripgrep fd-find fzf bat \
-	eza curl cmake minikube docker-ce docker-ce-cli containerd.io \
-	docker-buildx-plugin docker-compose-plugin lazygit
+	eza curl cmake minikube docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin lazygit terraform-ls
+
+#install language servers (Docker, YAML)
+sudo npm install -g dockerfile-language-server-nodejs yaml-language-server
 
 HOME_DIR=/home/$USER
 CONFIG_HOME="$HOME"/.config
