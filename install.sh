@@ -13,11 +13,13 @@ sudo dnf config-manager --add-repo https://download.docker.com/linux/fedora/dock
 sudo curl -o /etc/yum.repos.d/hashicorp.repo https://rpm.releases.hashicorp.com/fedora/hashicorp.repo
 
 #install dependencies
-sudo dnf install -y gcc emacs neovim npm nodejs python3-pip unzip cifs-utils btop cargo rust ripgrep fd-find fzf bat \
+sudo dnf install -y gcc emacs neovim npm nodejs python3-pip unzip cifs-utils btop cargo rust ripgrep fd-find fzf bat libtool \
 	eza curl cmake minikube docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin lazygit terraform-ls
 
 #install language servers (Docker, YAML)
 sudo npm install -g dockerfile-language-server-nodejs yaml-language-server
+
+#TODO adicionar fontes
 
 HOME_DIR=/home/$USER
 CONFIG_HOME="$HOME"/.config
@@ -42,12 +44,14 @@ ln -sfvr .bashrc "$HOME_DIR"
 ln -sfvr ./doom "$CONFIG_HOME"
 
 #doom emacs
-target_subfolder="doom"
-install_script="$target_subfolder/install.sh"
-if [[ -f "$install_script" ]]; then
-    echo "Executing $install_script in $target_subfolder"
-    (cd "$target_subfolder" && chmod +x "./install.sh" && bash "./install.sh")
-fi
+git clone --depth 1 https://github.com/doomemacs/doomemacs "$CONFIG_HOME/emacs"
+bash "$CONFIG_HOME/emacs/bin/doom" install > /dev/null 2>&1 &
+
+#ble.sh (syntax highlight, auto complete)
+git clone --recursive --depth 1 --shallow-submodules https://github.com/akinomyoga/ble.sh.git
+make -C ble.sh install PREFIX=~/.local
 
 #Enable docker
 #sudo systemctl enable docker --now
+
+source ~/.bashrc
