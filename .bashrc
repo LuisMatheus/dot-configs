@@ -43,9 +43,6 @@ if [ -d ~/.bashrc.d ]; then
 	done
 fi
 unset rc
-source -- ~/.local/share/blesh/ble.sh
 
 # opencode
 export PATH=/home/matheus/.opencode/bin:$PATH
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
