@@ -51,7 +51,15 @@ bash "$CONFIG_HOME/emacs/bin/doom" install > /dev/null 2>&1 &
 git clone --recursive --depth 1 --shallow-submodules https://github.com/akinomyoga/ble.sh.git
 make -C ble.sh install PREFIX=~/.local
 
-#Enable docker
-#sudo systemctl enable docker --now
+#Enable docker (required by the minikube docker driver below)
+sudo systemctl enable docker --now
+
+#wait for the docker daemon socket to accept connections
+for _ in {1..30}; do sudo docker info >/dev/null 2>&1 && break; sleep 1; done
+
+#setup minikube (docker driver; bundles its own kubectl)
+minikube start --driver=docker
+minikube addons enable ingress
+minikube addons enable metrics-server
 
 source ~/.bashrc
