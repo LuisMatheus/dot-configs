@@ -22,6 +22,7 @@ INSTALL_BLE=true
 INSTALL_FONTS=true
 RUN_AUTOGIT=true
 INSTALL_TERRAFORM=true
+INSTALL_OPENCODE=true
 
 while [[ "$#" -gt 0 ]]; do
     case $1 in
@@ -37,6 +38,7 @@ while [[ "$#" -gt 0 ]]; do
         --skip-fonts) INSTALL_FONTS=false ;;
         --skip-autogit) RUN_AUTOGIT=false ;;
         --skip-terraform) INSTALL_TERRAFORM=false ;;
+        --skip-opencode) INSTALL_OPENCODE=false ;;
         -h|--help)
             echo "Usage: $0 [options]"
             echo "Options:"
@@ -48,6 +50,7 @@ while [[ "$#" -gt 0 ]]; do
             echo "  --skip-fonts      Skip BigBlue Terminal Nerd Font setup"
             echo "  --skip-autogit    Skip autogit sub-script"
             echo "  --skip-terraform  Skip Terraform language server setup"
+            echo "  --skip-opencode   Skip OpenCode installation"
             exit 0
             ;;
         *) echo "Unknown parameter passed: $1"; exit 1 ;;
@@ -103,7 +106,7 @@ echo "Installing packages: ${PACKAGES[*]}"
 sudo dnf install -y "${PACKAGES[@]}"
 
 # ==========================================
-# 4. Optional Configurations & Downloads
+# 4. Optional Configurations & CLI Tools
 # ==========================================
 if [ "$INSTALL_FONTS" = true ]; then
     echo "Checking BigBlue Terminal Nerd Font..."
@@ -116,6 +119,16 @@ if [ "$INSTALL_FONTS" = true ]; then
         rm /tmp/BigBlueTerminal.zip
     else
         echo "BigBlue Terminal Nerd Font already installed."
+    fi
+fi
+
+if [ "$INSTALL_OPENCODE" = true ]; then
+    echo "Checking OpenCode..."
+    if ! command -v opencode >/dev/null 2>&1 && [ ! -f "$HOME_DIR/.local/bin/opencode" ]; then
+        echo "Installing OpenCode..."
+        curl -fsSL https://opencode.ai/install.sh | bash
+    else
+        echo "OpenCode is already installed."
     fi
 fi
 
@@ -151,12 +164,17 @@ if [ "$INSTALL_DOOM" = true ]; then
 fi
 
 if [ "$INSTALL_BLE" = true ]; then
-    if [ ! -d "ble.sh" ]; then
-        echo "Installing ble.sh..."
-        git clone --recursive --depth 1 --shallow-submodules https://github.com/akinomyoga/ble.sh.git
-        make -C ble.sh install PREFIX=~/.local
+    # Check if ble.sh is already installed in ~/.local/share/ble.sh
+    if [ ! -f "$HOME_DIR/.local/share/ble.sh/ble.sh" ]; then
+        echo "Installing ble.sh into ~/.local..."
+        # Create a temporary directory in /tmp
+        BLE_BUILD_DIR=$(mktemp -d -t blesh-build-XXXXXX)
+
+        # Clone, build, and cleanup automatically
+        git clone --recursive --depth 1 --shallow-submodules https://github.com/akinomyoga/ble.sh.git "$BLE_BUILD_DIR"
+        make -C "$BLE_BUILD_DIR" install PREFIX="$HOME_DIR/.local"
     else
-        echo "ble.sh already cloned."
+        echo "ble.sh is already installed."
     fi
 fi
 
