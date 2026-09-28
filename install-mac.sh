@@ -151,6 +151,7 @@ git -C "$CUR_DIR" submodule update --init --recursive
 
 mkdir -p "$CONFIG_HOME"
 ln -sf "$CUR_DIR/.bashrc" "$HOME_DIR/.bashrc"
+ln -sf "$CUR_DIR/.zshrc" "$HOME_DIR/.zshrc"
 ln -sf "$CUR_DIR/doom" "$CONFIG_HOME/doom"
 
 # ==========================================
