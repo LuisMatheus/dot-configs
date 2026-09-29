@@ -15,11 +15,13 @@ setopt AUTO_CD
 setopt INTERACTIVE_COMMENTS
 setopt NO_BEEP
 
-# ---- Environment ----
-export PATH="$HOME/.local/bin:$PATH"
-export EDITOR='emacs'
-export VISUAL='emacs'
+# ---- Environment & Deployment Target ----
+export MACOSX_DEPLOYMENT_TARGET="15.0"
+
+typeset -U path PATH
+export PATH="/Applications/Emacs.app/Contents/MacOS/bin:/Applications/Emacs.app/Contents/MacOS:$PATH"
 export PATH="$HOME/.config/emacs/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.opencode/bin:$PATH"
 
 # ---- Completion ----
@@ -34,21 +36,32 @@ zstyle ':completion:*' group-name ''
 # ---- Aliases ----
 alias '~'="$HOME"
 
-alias fzf="fzf  --layout reverse --info inline --preview 'bat -n --color=always {}' --preview-window right,60,border-horizontal --bind 'enter:become(nvim {})'"
-alias vif="fd --type f --hidden --absolute-path --exclude 'node_modules/*' --exclude 'venv/*' --exclude 'target/*' --exclude 'bin/*' --exclude '*.log' --exclude '__pycache__' --exclude 'dist/*' --exclude 'build/*' --exclude 'out/*'  | fzf  --layout reverse --info inline --preview 'bat -n --color=always {}' --preview-window right,60,border-horizontal --bind 'enter:become(nvim {})'"
+# Navigation & Utilities
+alias c="clear"
 alias sedit=sudoedit
-alias kubectl="minikube kubectl --"
+alias t="eza -RTX --icons --level=2 --git-ignore --git"
+
+# Search & File Picker (fzf / bat / fd)
+alias fzf="fzf --layout reverse --info inline --preview 'bat -n --color=always {}' --preview-window right,60,border-horizontal --bind 'enter:become(nvim {})'"
+alias vif="fd --type f --hidden --absolute-path --exclude 'node_modules/*' --exclude 'venv/*' --exclude 'target/*' --exclude 'bin/*' --exclude '*.log' --exclude '__pycache__' --exclude 'dist/*' --exclude 'build/*' --exclude 'out/*' | fzf --layout reverse --info inline --preview 'bat -n --color=always {}' --preview-window right,60,border-horizontal --bind 'enter:become(nvim {})'"
+
+# Python Virtual Environments
 alias venvc="python3 -m venv venv"
 alias venva="source ./venv/bin/activate"
 alias venvd="deactivate"
-alias t="eza -RTX --icons --level=2 --git-ignore --git"
+
+# Containers & Kubernetes
+alias kubectl="minikube kubectl --"
 alias dockers="docker ps -aq | xargs docker stop | xargs docker rm"
-alias c="clear"
 
-alias e='emacsclient -nc -a ""'
-alias et='emacsclient -nw -a ""'
-alias ekill='emacsclient -e "(kill-emacs)"'
+# ---- Emacs GUI Environment & Shortcuts ----
+export EDITOR="emacsclient -nc -a ''"
+export VISUAL="emacsclient -nc -a ''"
 
-# ---- Syntax highlighting (must stay last) ----
-[[ -r /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+alias e='emacsclient -nc -a ""'             # Open GUI window (auto-starts daemon if off)
+alias et='emacsclient -nw -a ""'            # Open inside terminal
+alias ekill='emacsclient -e "(kill-emacs)"' # Stop running Emacs daemon
+
+# ---- Syntax Highlighting (must stay last) ----
+[[ -r /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && \
   source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

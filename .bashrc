@@ -1,4 +1,4 @@
-# .bashrc
+
 # Path to your oh-my-zsh installation.
 export PATH="$HOME/.local/bin:$PATH"
 export EDITOR='emacs'
@@ -45,4 +45,3 @@ fi
 unset rc
 
 # opencode
-export PATH=/home/matheus/.opencode/bin:$PATH
