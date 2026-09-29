@@ -153,10 +153,11 @@ if [[ "$INSTALL_FONTS" == true ]]; then
   
   mkdir -p "$HOME/Library/Fonts"
 
-  if brew list --cask font-symbols-only-nerd-font &>/dev/null || brew list --cask font-bigblue-terminal-nerd-font &>/dev/null; then
-    ok "Nerd Fonts already installed."
+  if brew list --cask font-symbols-only-nerd-font &>/dev/null && brew list --cask font-departure-mono-nerd-font &>/dev/null; then
+    ok "Nerd Fonts (DepartureMono & Symbols) already installed."
   else
-    brew install --cask font-symbols-only-nerd-font font-bigblue-terminal-nerd-font || true
+    info "Installing DepartureMono Nerd Font and Symbols-Only Nerd Font..."
+    brew install --cask font-symbols-only-nerd-font font-departure-mono-nerd-font || true
   fi
 fi
 
