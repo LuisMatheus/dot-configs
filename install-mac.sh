@@ -228,7 +228,7 @@ EOF_EARLY
     warn "Doom Emacs binary not found at ~/.config/emacs/bin/doom."
   else
     info "Installing / Syncing Doom Emacs..."
-    "$HOME/.config/emacs/bin/doom" install --no-config --no-env --no-fonts --force || true
+    "$HOME/.config/emacs/bin/doom" install --no-config --no-env --force || true
     "$HOME/.config/emacs/bin/doom" sync --env
   fi
 
