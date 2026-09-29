@@ -70,7 +70,7 @@ warn()  { printf "\033[33m[WARN]\033[0m %s\n" "$1"; }
 error() { printf "\033[31m[ERROR]\033[0m %s\n" "$1"; }
 
 # ------------------------------------------------------------------------------
-# Prerequisites (Homebrew & Xcode CLI Tools)
+# Prerequisites (Homebrew, Xcode CLI Tools, & Git Submodules)
 # ------------------------------------------------------------------------------
 info "Checking prerequisites..."
 
@@ -83,6 +83,13 @@ if ! command -v brew &>/dev/null; then
   info "Installing Homebrew..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)"
+fi
+
+# Sync and update repository Git submodules (Doom, Alacritty, etc.)
+if [[ -d "$SCRIPT_DIR/.git" ]]; then
+  info "Fetching and updating Git submodules..."
+  git -C "$SCRIPT_DIR" submodule update --init --recursive
+  ok "Git submodules up to date."
 fi
 
 # ------------------------------------------------------------------------------
@@ -164,6 +171,19 @@ if [[ "$INSTALL_ALACRITTY" == true ]]; then
     info "Installing Alacritty via Homebrew Cask..."
     brew install --cask alacritty
   fi
+
+  DOTFILES_ALACRITTY="$SCRIPT_DIR/alacritty"
+  mkdir -p "$DOTFILES_ALACRITTY"
+
+  info "Linking dotfiles Alacritty config ($DOTFILES_ALACRITTY -> ~/.config/alacritty)..."
+  if [[ -d "$HOME/.config/alacritty" && ! -L "$HOME/.config/alacritty" ]]; then
+    if [[ -z "$(ls -A "$HOME/.config/alacritty")" ]]; then
+      rm -rf "$HOME/.config/alacritty"
+    else
+      mv "$HOME/.config/alacritty" "$HOME/.config/alacritty.backup.$(date +%s)"
+    fi
+  fi
+  ln -sfn "$DOTFILES_ALACRITTY" "$HOME/.config/alacritty"
 fi
 
 # ------------------------------------------------------------------------------
