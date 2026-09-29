@@ -107,6 +107,7 @@ if [[ "$INSTALL_TOOLS" == true ]]; then
     bat
     cmake
     neovim
+    bash
   )
 
   for formula in "${FORMULAS[@]}"; do

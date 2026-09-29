@@ -1,3 +1,6 @@
+[submodule "alacritty"]
+	path = alacritty
+	url = git@github.com:LuisMatheus/alacrity.git
 [submodule "doom"]
 	path = doom
 	url = git@github.com:LuisMatheus/doom.git
