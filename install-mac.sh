@@ -275,14 +275,14 @@ if [[ "$INSTALL_EMACS" == true ]]; then
   ln -sfn "$DOTFILES_DOOM" "$HOME/.config/doom"
 
   # 6. Safety guard for native-compilation on newer macOS builds
-  if [[ ! -f "$HOME/.config/doom/early-init.el" ]]; then
-    info "Creating early-init.el native-compilation guard..."
-    cat << 'EOF_EARLY' > "$HOME/.config/doom/early-init.el"
-;; Prevent macOS clang deployment target mismatches during nativecomp
-(setq native-comp-jit-compilation nil)
-(setq startup-redirect-eln-cache nil)
-EOF_EARLY
-  fi
+  #if [[ ! -f "$HOME/.config/doom/early-init.el" ]]; then
+    #info "Creating early-init.el native-compilation guard..."
+    #cat << 'EOF_EARLY' > "$HOME/.config/doom/early-init.el"
+#;; Prevent macOS clang deployment target mismatches during nativecomp
+#(setq native-comp-jit-compilation nil)
+#(setq startup-redirect-eln-cache nil)
+#EOF_EARLY
+  #fi
 
   # 7. Clear native compilation cache
   rm -rf "$HOME/.emacs.d/eln-cache" "$HOME/.config/emacs/.local/cache/eln-cache"
@@ -299,37 +299,6 @@ EOF_EARLY
     fi
   fi
 
-  # 9. Update ~/.zshrc configuration
-  info "Updating ~/.zshrc configuration..."
-
-  ZSHRC="$HOME/.zshrc"
-  touch "$ZSHRC"
-
-  if ! grep -q 'MACOSX_DEPLOYMENT_TARGET="15.0"' "$ZSHRC"; then
-    echo 'export MACOSX_DEPLOYMENT_TARGET="15.0"' >> "$ZSHRC"
-  fi
-
-  EMACS_APP_PATH='/Applications/Emacs.app/Contents/MacOS/bin:/Applications/Emacs.app/Contents/MacOS'
-  if ! grep -q "$EMACS_APP_PATH" "$ZSHRC"; then
-    echo "export PATH=\"$EMACS_APP_PATH:\$PATH\"" >> "$ZSHRC"
-  fi
-
-  if ! grep -q '$HOME/.config/emacs/bin' "$ZSHRC"; then
-    echo 'export PATH="$HOME/.config/emacs/bin:$PATH"' >> "$ZSHRC"
-  fi
-
-  if ! grep -q "alias e=" "$ZSHRC"; then
-    cat << 'EOF_ZSH' >> "$ZSHRC"
-
-# ---- Emacs GUI Environment & Shortcuts ----
-export EDITOR="emacsclient -nc -a ''"
-export VISUAL="emacsclient -nc -a ''"
-
-alias e='emacsclient -nc -a ""'             # Open GUI window (auto-starts daemon if off)
-alias et='emacsclient -nw -a ""'            # Open inside terminal
-alias ekill='emacsclient -e "(kill-emacs)"' # Stop running Emacs daemon
-EOF_ZSH
-  fi
 fi
 
 # ------------------------------------------------------------------------------
