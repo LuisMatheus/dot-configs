@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# install-mac.sh - macOS Idempotent Setup Script (Doom Emacs & Tooling)
+# install-mac.sh - macOS Idempotent Setup Script (Doom Emacs, OpenCode & Tooling)
 # ==============================================================================
 set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ------------------------------------------------------------------------------
 # Flags and Defaults
@@ -10,6 +12,7 @@ set -euo pipefail
 INSTALL_ALL=true
 INSTALL_EMACS=false
 INSTALL_TOOLS=false
+INSTALL_OPENCODE=false
 INSTALL_FONTS=false
 INSTALL_ALACRITTY=false
 
@@ -22,9 +25,10 @@ usage() {
 Usage: $(basename "$0") [FLAGS]
 
 Flags:
-  --all            Install standard configurations & tools (default)
+  --all            Install standard configurations, tools, & OpenCode (default)
   --emacs          Install/Configure GUI Emacs & Doom Emacs only
   --tools          Install core CLI tools (ripgrep, fd, eza, fzf, etc.)
+  --opencode       Install OpenCode CLI
   --fonts          Install Nerd Fonts
   --alacritty      Install Alacritty terminal emulator
   --docker         Install Docker Desktop (Opt-in, default: false)
@@ -39,6 +43,7 @@ while [[ $# -gt 0 ]]; do
     --all)          INSTALL_ALL=true; shift ;;
     --emacs)        INSTALL_ALL=false; INSTALL_EMACS=true; shift ;;
     --tools)        INSTALL_ALL=false; INSTALL_TOOLS=true; shift ;;
+    --opencode)     INSTALL_ALL=false; INSTALL_OPENCODE=true; shift ;;
     --fonts)        INSTALL_ALL=false; INSTALL_FONTS=true; shift ;;
     --alacritty)    INSTALL_ALL=false; INSTALL_ALACRITTY=true; shift ;;
     --docker)       INSTALL_DOCKER=true; shift ;;
@@ -48,10 +53,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# Standard --all behavior (Docker & Kubernetes remain opt-in unless explicitly flagged)
 if [[ "$INSTALL_ALL" == true ]]; then
   INSTALL_EMACS=true
   INSTALL_TOOLS=true
+  INSTALL_OPENCODE=true
   INSTALL_FONTS=true
   INSTALL_ALACRITTY=true
 fi
@@ -105,6 +110,32 @@ if [[ "$INSTALL_TOOLS" == true ]]; then
       brew install "$formula"
     fi
   done
+fi
+
+# ------------------------------------------------------------------------------
+# OpenCode Setup
+# ------------------------------------------------------------------------------
+if [[ "$INSTALL_OPENCODE" == true ]]; then
+  info "Setting up OpenCode..."
+  
+  if command -v opencode &>/dev/null; then
+    ok "OpenCode is already installed."
+  else
+    info "Installing OpenCode..."
+    if brew install opencode 2>/dev/null; then
+      ok "OpenCode installed via Homebrew."
+    elif command -v npm &>/dev/null; then
+      info "Installing OpenCode via npm..."
+      npm install -g opencode
+      ok "OpenCode installed via npm."
+    elif command -v pipx &>/dev/null; then
+      info "Installing OpenCode via pipx..."
+      pipx install opencode
+      ok "OpenCode installed via pipx."
+    else
+      error "Could not install OpenCode automatically. Please install via Homebrew, npm, or pipx."
+    fi
+  fi
 fi
 
 # ------------------------------------------------------------------------------
@@ -190,27 +221,39 @@ if [[ "$INSTALL_EMACS" == true ]]; then
     brew install --cask emacs
   fi
 
-  # 3. Export Emacs.app PATH immediately in the script environment
+  # 3. Export Emacs.app PATH and deployment target in script subshell scope
   export PATH="/Applications/Emacs.app/Contents/MacOS/bin:/Applications/Emacs.app/Contents/MacOS:$PATH"
   export MACOSX_DEPLOYMENT_TARGET="15.0"
 
-  # 4. Clean legacy init/config files and symlink ~/.config/emacs to ~/.emacs.d
-  info "Configuring Emacs directory structure..."
-  rm -f "$HOME/.emacs" "$HOME/.emacs.el"
+  # 4. Clone Doom Emacs core repository
   mkdir -p "$HOME/.config"
+  rm -f "$HOME/.emacs" "$HOME/.emacs.el"
   
   if [[ ! -d "$HOME/.config/emacs" ]]; then
-    info "Cloning Doom Emacs repository..."
+    info "Cloning Doom Emacs core repository into ~/.config/emacs..."
     git clone --depth 1 https://github.com/doomemacs/doomemacs "$HOME/.config/emacs"
   else
-    ok "Doom Emacs repo already present in ~/.config/emacs."
+    ok "Doom Emacs core repo present in ~/.config/emacs."
   fi
 
-  # Maintain ~/.emacs.d symlink so macOS Emacs.app finds the config unconditionally
+  # Link ~/.emacs.d -> ~/.config/emacs
   ln -sfn "$HOME/.config/emacs" "$HOME/.emacs.d"
 
-  # 5. Configure ~/.config/doom early-init safety guards (disables JIT compilation errors)
-  mkdir -p "$HOME/.config/doom"
+  # 5. Symlink repository dotfiles doom folder ($SCRIPT_DIR/doom -> ~/.config/doom)
+  DOTFILES_DOOM="$SCRIPT_DIR/doom"
+  mkdir -p "$DOTFILES_DOOM"
+
+  info "Linking dotfiles Doom config ($DOTFILES_DOOM -> ~/.config/doom)..."
+  if [[ -d "$HOME/.config/doom" && ! -L "$HOME/.config/doom" ]]; then
+    if [[ -z "$(ls -A "$HOME/.config/doom")" ]]; then
+      rm -rf "$HOME/.config/doom"
+    else
+      mv "$HOME/.config/doom" "$HOME/.config/doom.backup.$(date +%s)"
+    fi
+  fi
+  ln -sfn "$DOTFILES_DOOM" "$HOME/.config/doom"
+
+  # 6. Safety guard for native-compilation on newer macOS builds
   if [[ ! -f "$HOME/.config/doom/early-init.el" ]]; then
     info "Creating early-init.el native-compilation guard..."
     cat << 'EOF_EARLY' > "$HOME/.config/doom/early-init.el"
@@ -220,19 +263,22 @@ if [[ "$INSTALL_EMACS" == true ]]; then
 EOF_EARLY
   fi
 
-  # 6. Clear stale native compilation caches
+  # 7. Clear native compilation cache
   rm -rf "$HOME/.emacs.d/eln-cache" "$HOME/.config/emacs/.local/cache/eln-cache"
 
-  # 7. Run Doom Installer non-interactively
+  # 8. Non-interactive Doom Emacs installation / sync
   if [[ ! -f "$HOME/.config/emacs/bin/doom" ]]; then
     warn "Doom Emacs binary not found at ~/.config/emacs/bin/doom."
   else
     info "Installing / Syncing Doom Emacs..."
-    "$HOME/.config/emacs/bin/doom" install --no-config --no-env --force || true
-    "$HOME/.config/emacs/bin/doom" sync --env
+    if [[ ! -d "$HOME/.local/share/doom" && ! -d "$HOME/.config/emacs/.local/etc" ]]; then
+      "$HOME/.config/emacs/bin/doom" install --yes --force
+    else
+      "$HOME/.config/emacs/bin/doom" sync --env
+    fi
   fi
 
-  # 8. Configure Environment and Shell Exports in ~/.zshrc
+  # 9. Update ~/.zshrc configuration
   info "Updating ~/.zshrc configuration..."
 
   ZSHRC="$HOME/.zshrc"
