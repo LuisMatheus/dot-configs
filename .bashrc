@@ -46,3 +46,8 @@ unset rc
 
 # opencode
 export PATH=/home/matheus/.opencode/bin:$PATH
+
+# ble.sh
+[[ $- == *i* ]] && [[ -r ~/.ble.sh/ble.sh ]] && source ~/.ble.sh/ble.sh
+source -- ~/.local/share/blesh/ble.sh
+source -- ~/.local/share/blesh/ble.sh
