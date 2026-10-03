@@ -241,6 +241,7 @@ if [[ "$INSTALL_EMACS" == true ]]; then
   else
     info "Installing Emacs GUI app via Homebrew Cask..."
     brew install --cask emacs
+    brew install fontconfig coreutils ansible terraform-ls markdown shellcheck pipenv pytest
   fi
 
   # 3. Export Emacs.app PATH and deployment target in script subshell scope
@@ -264,6 +265,7 @@ if [[ "$INSTALL_EMACS" == true ]]; then
   # 5. Symlink repository dotfiles doom folder ($SCRIPT_DIR/doom -> ~/.config/doom)
   DOTFILES_DOOM="$SCRIPT_DIR/doom"
   mkdir -p "$DOTFILES_DOOM"
+  mkdir -p "$DOTFILES_DOOM/snippets"
 
   info "Linking dotfiles Doom config ($DOTFILES_DOOM -> ~/.config/doom)..."
   if [[ -d "$HOME/.config/doom" && ! -L "$HOME/.config/doom" ]]; then

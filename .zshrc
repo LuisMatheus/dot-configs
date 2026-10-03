@@ -58,10 +58,21 @@ alias dockers="docker ps -aq | xargs docker stop | xargs docker rm"
 export EDITOR="emacsclient -nc -a ''"
 export VISUAL="emacsclient -nc -a ''"
 
-alias e='emacsclient -nc -a ""'             # Open GUI window (auto-starts daemon if off)
+e() {                                        # Open GUI window fullscreen on a new Space
+    emacsclient -nc -a "" "$@" && \
+    emacsclient -e '(toggle-frame-fullscreen)' >/dev/null
+}
 alias et='emacsclient -nw -a ""'            # Open inside terminal
 alias ekill='emacsclient -e "(kill-emacs)"' # Stop running Emacs daemon
 
 # ---- Syntax Highlighting (must stay last) ----
 [[ -r /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && \
   source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# Fix Emacs Plus native compilation: GCC libemutls_w.a
+_gcc_bin="$(ls "$(brew --prefix gcc)/bin"/gcc-* 2>/dev/null | grep -E 'gcc-[0-9]+$' | sort -V | tail -1)"
+if [ -n "$_gcc_bin" ]; then
+  _gcc_lib="$(dirname "$("$_gcc_bin" -print-file-name=libemutls_w.a)")"
+  export LIBRARY_PATH="$_gcc_lib:/Applications/Emacs.app/Contents/Frameworks${LIBRARY_PATH:+:$LIBRARY_PATH}"
+fi
+unset _gcc_bin _gcc_lib
