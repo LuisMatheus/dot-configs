@@ -40,10 +40,15 @@ alias '~'="$HOME"
 alias c="clear"
 alias sedit=sudoedit
 alias t="eza -RTX --icons --level=2 --git-ignore --git"
+alias ls='eza --icons'
+alias ll='eza -lah --icons'
+alias la='eza -a --icons'
+alias lt='eza --tree --level=2 --icons'
 
 # Search & File Picker (fzf / bat / fd)
 alias fzf="fzf --layout reverse --info inline --preview 'bat -n --color=always {}' --preview-window right,60,border-horizontal --bind 'enter:become(nvim {})'"
 alias vif="fd --type f --hidden --absolute-path --exclude 'node_modules/*' --exclude 'venv/*' --exclude 'target/*' --exclude 'bin/*' --exclude '*.log' --exclude '__pycache__' --exclude 'dist/*' --exclude 'build/*' --exclude 'out/*' | fzf --layout reverse --info inline --preview 'bat -n --color=always {}' --preview-window right,60,border-horizontal --bind 'enter:become(nvim {})'"
+alias cat='bat'
 
 # Python Virtual Environments
 alias venvc="python3 -m venv venv"
@@ -76,3 +81,5 @@ if [ -n "$_gcc_bin" ]; then
   export LIBRARY_PATH="$_gcc_lib:/Applications/Emacs.app/Contents/Frameworks${LIBRARY_PATH:+:$LIBRARY_PATH}"
 fi
 unset _gcc_bin _gcc_lib
+
+eval "$(starship init zsh)"

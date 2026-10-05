@@ -15,6 +15,7 @@ INSTALL_TOOLS=false
 INSTALL_OPENCODE=false
 INSTALL_FONTS=false
 INSTALL_ALACRITTY=false
+INSTALL_STARSHIP=false
 
 # Docker & Kubernetes are strictly false by default
 INSTALL_DOCKER=false
@@ -31,6 +32,7 @@ Flags:
   --opencode       Install OpenCode CLI
   --fonts          Install Nerd Fonts
   --alacritty      Install Alacritty terminal emulator
+  --starship       Link Starship prompt config
   --docker         Install Docker Desktop (Opt-in, default: false)
   --kubernetes     Install Kubernetes tooling: kubectl, minikube, helm (Opt-in, default: false)
   -h, --help       Show this help message
@@ -46,6 +48,7 @@ while [[ $# -gt 0 ]]; do
     --opencode)     INSTALL_ALL=false; INSTALL_OPENCODE=true; shift ;;
     --fonts)        INSTALL_ALL=false; INSTALL_FONTS=true; shift ;;
     --alacritty)    INSTALL_ALL=false; INSTALL_ALACRITTY=true; shift ;;
+    --starship)     INSTALL_ALL=false; INSTALL_STARSHIP=true; shift ;;
     --docker)       INSTALL_DOCKER=true; shift ;;
     --k8s|--kubernetes) INSTALL_K8S=true; shift ;;
     -h|--help)      usage ;;
@@ -59,6 +62,7 @@ if [[ "$INSTALL_ALL" == true ]]; then
   INSTALL_OPENCODE=true
   INSTALL_FONTS=true
   INSTALL_ALACRITTY=true
+  INSTALL_STARSHIP=true
 fi
 
 # ------------------------------------------------------------------------------
@@ -106,6 +110,7 @@ if [[ "$INSTALL_TOOLS" == true ]]; then
     eza
     bat
     cmake
+    starship
     neovim
     bash
   )
@@ -186,6 +191,21 @@ if [[ "$INSTALL_ALACRITTY" == true ]]; then
     fi
   fi
   ln -sfn "$DOTFILES_ALACRITTY" "$HOME/.config/alacritty"
+fi
+
+# ------------------------------------------------------------------------------
+# Starship Setup
+# ------------------------------------------------------------------------------
+if [[ "$INSTALL_STARSHIP" == true ]]; then
+  DOTFILES_STARSHIP="$SCRIPT_DIR/starship"
+
+  if [[ -f "$DOTFILES_STARSHIP/starship.toml" ]]; then
+    info "Linking dotfiles Starship config ($DOTFILES_STARSHIP/starship.toml -> ~/.config/starship.toml)..."
+    if [[ -f "$HOME/.config/starship.toml" && ! -L "$HOME/.config/starship.toml" ]]; then
+      mv "$HOME/.config/starship.toml" "$HOME/.config/starship.toml.backup.$(date +%s)"
+    fi
+    ln -sfn "$DOTFILES_STARSHIP/starship.toml" "$HOME/.config/starship.toml"
+  fi
 fi
 
 # ------------------------------------------------------------------------------
