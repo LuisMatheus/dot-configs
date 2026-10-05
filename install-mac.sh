@@ -322,6 +322,79 @@ if [[ "$INSTALL_EMACS" == true ]]; then
     fi
   fi
 
+  # 9. LaunchAgent to auto-start the Emacs daemon at login
+  info "Configuring Emacs daemon LaunchAgent..."
+
+  LAUNCH_AGENTS_DIR="$HOME/Library/LaunchAgents"
+  PLIST="$LAUNCH_AGENTS_DIR/com.matheus.emacs.daemon.plist"
+  mkdir -p "$LAUNCH_AGENTS_DIR"
+
+  # Locate GCC 16 libgccjit dir dynamically, fall back to known path
+  GCC_JIT_PATH="$(find /opt/homebrew/Cellar/gcc/*/lib/gcc -type d -path '*aarch64-apple-darwin*/*' -name '16' 2>/dev/null | sort -V | tail -n 1)"
+  if [[ -z "$GCC_JIT_PATH" || ! -d "$GCC_JIT_PATH" ]]; then
+    GCC_JIT_PATH="/opt/homebrew/Cellar/gcc/16.2.0/lib/gcc/current/gcc/aarch64-apple-darwin27/16"
+  fi
+
+  cat > "$PLIST" << EOF_PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+
+<plist version="1.0">
+<dict>
+
+    <key>Label</key>
+    <string>com.matheus.emacs.daemon</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Applications/Emacs.app/Contents/MacOS/bin/emacs</string>
+        <string>--daemon</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+
+        <!-- Homebrew -->
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+
+        <!-- GCC 16 native compilation fix -->
+        <key>LIBRARY_PATH</key>
+        <string>${GCC_JIT_PATH}:/Applications/Emacs.app/Contents/Frameworks</string>
+
+        <!-- Doom -->
+        <key>DOOMDIR</key>
+        <string>$HOME/.config/doom</string>
+
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <false/>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/emacs-daemon.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/tmp/emacs-daemon-error.log</string>
+
+</dict>
+</plist>
+EOF_PLIST
+
+  # Idempotent reload: bootout if already loaded, then bootstrap + kickstart
+  launchctl bootout "gui/$(id -u)/com.matheus.emacs.daemon" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$PLIST"
+  launchctl kickstart "gui/$(id -u)/com.matheus.emacs.daemon" || true
+
+  ok "Emacs daemon LaunchAgent installed and started."
+
 fi
 
 # ------------------------------------------------------------------------------
