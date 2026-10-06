@@ -100,7 +100,7 @@ vift() {
 #   vig                 start empty, type to search the current directory
 #   vig brew            start with "brew" already typed
 #   vig brew ~/proj     search a specific directory
-vig() {
+f() {
 	local dir sel file line rg_cmd
 	dir=$(printf '%q' "${2:-.}")
 	rg_cmd="rg --line-number --column --no-heading --color=always --smart-case --hidden --glob '!.git' -- "
