@@ -33,7 +33,7 @@ Flags:
   --fonts          Install Nerd Fonts
   --alacritty      Install Alacritty terminal emulator
   --starship       Link Starship prompt config
-  --docker         Install Docker Desktop (Opt-in, default: false)
+  --docker         Install Docker Desktop & lazydocker (Opt-in, default: false)
   --kubernetes     Install Kubernetes tooling: kubectl, minikube, helm (Opt-in, default: false)
   -h, --help       Show this help message
 EOF_USAGE
@@ -218,6 +218,14 @@ if [[ "$INSTALL_DOCKER" == true ]]; then
   else
     info "Installing Docker Desktop via Homebrew Cask..."
     brew install --cask docker
+  fi
+
+  info "Setting up lazydocker..."
+  if brew list --formula lazydocker &>/dev/null; then
+    ok "lazydocker is already installed."
+  else
+    info "Installing lazydocker via Homebrew..."
+    brew install jesseduffield/lazydocker/lazydocker
   fi
 fi
 
