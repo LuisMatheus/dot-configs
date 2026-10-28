@@ -211,6 +211,31 @@ if [ "$INSTALL_DOCKER" = true ]; then
 		sudo docker info >/dev/null 2>&1 && break
 		sleep 1
 	done
+
+	echo "Checking lazydocker..."
+	if ! command -v lazydocker >/dev/null 2>&1 && [ ! -f "$HOME_DIR/.local/bin/lazydocker" ]; then
+		echo "Installing lazydocker..."
+		case "$(uname -m)" in
+		x86_64) LZD_ARCH="x86_64" ;;
+		aarch64 | arm64) LZD_ARCH="arm64" ;;
+		*)
+			echo "Unsupported architecture for lazydocker: $(uname -m)"
+			exit 1
+			;;
+		esac
+
+		LZD_VERSION="$(curl -fsSL https://api.github.com/repos/jesseduffield/lazydocker/releases/latest | grep -oP '"tag_name": "\K[^"]+')"
+		LZD_TMP_DIR="$(mktemp -d -t lazydocker-XXXXXX)"
+		curl -fLo "$LZD_TMP_DIR/lazydocker.tar.gz" \
+			"https://github.com/jesseduffield/lazydocker/releases/download/${LZD_VERSION}/lazydocker_${LZD_VERSION#v}_Linux_${LZD_ARCH}.tar.gz"
+		tar -xzf "$LZD_TMP_DIR/lazydocker.tar.gz" -C "$LZD_TMP_DIR" lazydocker
+		mkdir -p "$HOME_DIR/.local/bin"
+		install -m 0755 "$LZD_TMP_DIR/lazydocker" "$HOME_DIR/.local/bin/lazydocker"
+		rm -rf "$LZD_TMP_DIR"
+		echo "lazydocker installed to $HOME_DIR/.local/bin/lazydocker"
+	else
+		echo "lazydocker is already installed."
+	fi
 fi
 
 if [ "$INSTALL_K8S" = true ]; then
