@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# install-mac.sh - macOS Idempotent Setup Script (Doom Emacs, OpenCode & Tooling)
+# install-mac.sh - macOS Idempotent Setup Script (Neovim, OpenCode & Tooling)
 # ==============================================================================
 set -euo pipefail
 
@@ -10,7 +10,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Flags and Defaults
 # ------------------------------------------------------------------------------
 INSTALL_ALL=true
-INSTALL_EMACS=false
+INSTALL_NVIM=false
 INSTALL_TOOLS=false
 INSTALL_OPENCODE=false
 INSTALL_FONTS=false
@@ -27,7 +27,7 @@ Usage: $(basename "$0") [FLAGS]
 
 Flags:
   --all            Install standard configurations, tools, & OpenCode (default)
-  --emacs          Install/Configure GUI Emacs & Doom Emacs only
+  --nvim           Install/Configure Neovim and LazyVim only
   --tools          Install core CLI tools (ripgrep, fd, eza, fzf, etc.)
   --opencode       Install OpenCode CLI
   --fonts          Install Nerd Fonts
@@ -43,7 +43,7 @@ EOF_USAGE
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --all)          INSTALL_ALL=true; shift ;;
-    --emacs)        INSTALL_ALL=false; INSTALL_EMACS=true; shift ;;
+    --nvim)         INSTALL_ALL=false; INSTALL_NVIM=true; shift ;;
     --tools)        INSTALL_ALL=false; INSTALL_TOOLS=true; shift ;;
     --opencode)     INSTALL_ALL=false; INSTALL_OPENCODE=true; shift ;;
     --fonts)        INSTALL_ALL=false; INSTALL_FONTS=true; shift ;;
@@ -57,7 +57,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ "$INSTALL_ALL" == true ]]; then
-  INSTALL_EMACS=true
+  INSTALL_NVIM=true
   INSTALL_TOOLS=true
   INSTALL_OPENCODE=true
   INSTALL_FONTS=true
@@ -89,7 +89,7 @@ if ! command -v brew &>/dev/null; then
   eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)"
 fi
 
-# Sync and update repository Git submodules (Doom, Alacritty, etc.)
+# Sync and update repository Git submodules (Alacritty, etc.)
 if [[ -d "$SCRIPT_DIR/.git" ]]; then
   info "Fetching and updating Git submodules..."
   git -C "$SCRIPT_DIR" submodule update --init --recursive
@@ -252,157 +252,18 @@ if [[ "$INSTALL_K8S" == true ]]; then
 fi
 
 # ------------------------------------------------------------------------------
-# GUI Emacs & Doom Emacs Setup
+# Neovim Setup
 # ------------------------------------------------------------------------------
-if [[ "$INSTALL_EMACS" == true ]]; then
-  info "Setting up GUI Emacs and Doom Emacs..."
-
-  # 1. Ensure CLI-only formula is uninstalled to prevent binary conflicts
-  if brew list --formula emacs &>/dev/null; then
-    warn "Uninstalling CLI-only Emacs formula to prevent conflict with GUI App..."
-    brew uninstall --force emacs
+if [[ "$INSTALL_NVIM" == true ]]; then
+  if ! brew list --formula neovim &>/dev/null; then
+    brew install neovim
   fi
-
-  # 2. Install GUI Emacs Cask
-  if [[ -d "/Applications/Emacs.app" ]]; then
-    ok "GUI Emacs.app is already installed."
-  else
-    info "Installing Emacs GUI app via Homebrew Cask..."
-    brew install --cask emacs
-    brew install fontconfig coreutils ansible terraform-ls markdown shellcheck pipenv pytest
-  fi
-
-  # 3. Export Emacs.app PATH and deployment target in script subshell scope
-  export PATH="/Applications/Emacs.app/Contents/MacOS/bin:/Applications/Emacs.app/Contents/MacOS:$PATH"
-  export MACOSX_DEPLOYMENT_TARGET="15.0"
-
-  # 4. Clone Doom Emacs core repository
   mkdir -p "$HOME/.config"
-  rm -f "$HOME/.emacs" "$HOME/.emacs.el"
-  
-  if [[ ! -d "$HOME/.config/emacs" ]]; then
-    info "Cloning Doom Emacs core repository into ~/.config/emacs..."
-    git clone --depth 1 https://github.com/doomemacs/doomemacs "$HOME/.config/emacs"
-  else
-    ok "Doom Emacs core repo present in ~/.config/emacs."
+  if [[ -e "$HOME/.config/nvim" && ! -L "$HOME/.config/nvim" ]]; then
+    mv "$HOME/.config/nvim" "$HOME/.config/nvim.backup.$(date +%s)"
   fi
-
-  # Link ~/.emacs.d -> ~/.config/emacs
-  ln -sfn "$HOME/.config/emacs" "$HOME/.emacs.d"
-
-  # 5. Symlink repository dotfiles doom folder ($SCRIPT_DIR/doom -> ~/.config/doom)
-  DOTFILES_DOOM="$SCRIPT_DIR/doom"
-  mkdir -p "$DOTFILES_DOOM"
-  mkdir -p "$DOTFILES_DOOM/snippets"
-
-  info "Linking dotfiles Doom config ($DOTFILES_DOOM -> ~/.config/doom)..."
-  if [[ -d "$HOME/.config/doom" && ! -L "$HOME/.config/doom" ]]; then
-    if [[ -z "$(ls -A "$HOME/.config/doom")" ]]; then
-      rm -rf "$HOME/.config/doom"
-    else
-      mv "$HOME/.config/doom" "$HOME/.config/doom.backup.$(date +%s)"
-    fi
-  fi
-  ln -sfn "$DOTFILES_DOOM" "$HOME/.config/doom"
-
-  # 6. Safety guard for native-compilation on newer macOS builds
-  #if [[ ! -f "$HOME/.config/doom/early-init.el" ]]; then
-    #info "Creating early-init.el native-compilation guard..."
-    #cat << 'EOF_EARLY' > "$HOME/.config/doom/early-init.el"
-#;; Prevent macOS clang deployment target mismatches during nativecomp
-#(setq native-comp-jit-compilation nil)
-#(setq startup-redirect-eln-cache nil)
-#EOF_EARLY
-  #fi
-
-  # 7. Clear native compilation cache
-  rm -rf "$HOME/.emacs.d/eln-cache" "$HOME/.config/emacs/.local/cache/eln-cache"
-
-  # 8. Non-interactive Doom Emacs installation / sync
-  if [[ ! -f "$HOME/.config/emacs/bin/doom" ]]; then
-    warn "Doom Emacs binary not found at ~/.config/emacs/bin/doom."
-  else
-    info "Installing / Syncing Doom Emacs..."
-    if [[ ! -d "$HOME/.local/share/doom" && ! -d "$HOME/.config/emacs/.local/etc" ]]; then
-      "$HOME/.config/emacs/bin/doom" install --yes --force
-    else
-      "$HOME/.config/emacs/bin/doom" sync --env
-    fi
-  fi
-
-  # 9. LaunchAgent to auto-start the Emacs daemon at login
-  info "Configuring Emacs daemon LaunchAgent..."
-
-  LAUNCH_AGENTS_DIR="$HOME/Library/LaunchAgents"
-  PLIST="$LAUNCH_AGENTS_DIR/com.matheus.emacs.daemon.plist"
-  mkdir -p "$LAUNCH_AGENTS_DIR"
-
-  # Locate GCC 16 libgccjit dir dynamically, fall back to known path
-  GCC_JIT_PATH="$(find /opt/homebrew/Cellar/gcc/*/lib/gcc -type d -path '*aarch64-apple-darwin*/*' -name '16' 2>/dev/null | sort -V | tail -n 1)"
-  if [[ -z "$GCC_JIT_PATH" || ! -d "$GCC_JIT_PATH" ]]; then
-    GCC_JIT_PATH="/opt/homebrew/Cellar/gcc/16.2.0/lib/gcc/current/gcc/aarch64-apple-darwin27/16"
-  fi
-
-  cat > "$PLIST" << EOF_PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
-  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-
-<plist version="1.0">
-<dict>
-
-    <key>Label</key>
-    <string>com.matheus.emacs.daemon</string>
-
-    <key>ProgramArguments</key>
-    <array>
-        <string>/Applications/Emacs.app/Contents/MacOS/bin/emacs</string>
-        <string>--daemon</string>
-    </array>
-
-    <key>EnvironmentVariables</key>
-    <dict>
-
-        <!-- Homebrew -->
-        <key>PATH</key>
-        <string>/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
-
-        <!-- GCC 16 native compilation fix -->
-        <key>LIBRARY_PATH</key>
-        <string>${GCC_JIT_PATH}:/Applications/Emacs.app/Contents/Frameworks</string>
-
-        <!-- Doom -->
-        <key>DOOMDIR</key>
-        <string>$HOME/.config/doom</string>
-
-    </dict>
-
-    <key>RunAtLoad</key>
-    <true/>
-
-    <key>KeepAlive</key>
-    <false/>
-
-    <key>ProcessType</key>
-    <string>Background</string>
-
-    <key>StandardOutPath</key>
-    <string>/tmp/emacs-daemon.log</string>
-
-    <key>StandardErrorPath</key>
-    <string>/tmp/emacs-daemon-error.log</string>
-
-</dict>
-</plist>
-EOF_PLIST
-
-  # Idempotent reload: bootout if already loaded, then bootstrap + kickstart
-  launchctl bootout "gui/$(id -u)/com.matheus.emacs.daemon" 2>/dev/null || true
-  launchctl bootstrap "gui/$(id -u)" "$PLIST"
-  launchctl kickstart "gui/$(id -u)/com.matheus.emacs.daemon" || true
-
-  ok "Emacs daemon LaunchAgent installed and started."
-
+  ln -sfn "$SCRIPT_DIR/nvim" "$HOME/.config/nvim"
+  nvim --headless '+Lazy! install' +qa
 fi
 
 # ------------------------------------------------------------------------------

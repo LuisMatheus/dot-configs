@@ -30,7 +30,6 @@ set -o interactive-comments
 bind 'set bell-style none'
 
 # ---- Environment & PATH ----
-export PATH="$HOME/.config/emacs/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.opencode/bin:$PATH"
 
@@ -56,7 +55,7 @@ alias lt='eza --tree --level=2 --icons'
 
 alias cat='bat'
 
-# ---- fzf / fd / bat / Emacs ----
+# ---- fzf / fd / bat / Neovim ----
 # fd is the file source for fzf (fast, respects .gitignore, skips junk)
 _FD_OPTS="--hidden --follow --strip-cwd-prefix --exclude .git --exclude node_modules --exclude venv --exclude .venv --exclude target --exclude __pycache__ --exclude dist --exclude build --exclude out --exclude '*.log'"
 export FZF_DEFAULT_COMMAND="fd --type f $_FD_OPTS"
@@ -81,22 +80,22 @@ if command -v fzf >/dev/null 2>&1; then
 	eval "$(fzf --bash 2>/dev/null)"
 fi
 
-# vif [query]  - fuzzy-find files and open them in Emacs (Tab selects several)
+# vif [query]  - fuzzy-find files and open them in Neovim (Tab selects several)
 vif() {
 	local files
 	mapfile -t files < <(eval "$FZF_DEFAULT_COMMAND" | fzf --query "$*" --preview "$_FZF_PREVIEW")
-	((${#files[@]})) && emacsclient -n -r -a "" "${files[@]}"
+	((${#files[@]})) && nvim "${files[@]}"
 }
 
-# vift [query] - same, but open inside the terminal (emacsclient -nw)
+# vift [query] - same picker in the terminal
 vift() {
 	local files
 	mapfile -t files < <(eval "$FZF_DEFAULT_COMMAND" | fzf --query "$*" --preview "$_FZF_PREVIEW")
-	((${#files[@]})) && emacsclient -nw -a "" "${files[@]}"
+	((${#files[@]})) && nvim "${files[@]}"
 }
 
 # vig [query] [dir] - live content search: ripgrep runs inside fzf and re-runs
-# as you type. Enter opens the match in Emacs at that line. Needs `rg`.
+# as you type. Enter opens the match in Neovim at that line. Needs `rg`.
 #   vig                 start empty, type to search the current directory
 #   vig brew            start with "brew" already typed
 #   vig brew ~/proj     search a specific directory
@@ -113,7 +112,7 @@ f() {
 			--preview-window 'right,60%,+{2}+3/3,~3'
 	) || return
 	IFS=: read -r file line _ <<<"$sel"
-	emacsclient -n -r -a "" "+$line" "$file"
+	nvim "+$line" "$file"
 }
 
 # Python Virtual Environments
@@ -125,13 +124,11 @@ alias venvd="deactivate"
 alias kubectl="minikube kubectl --"
 alias dockers="docker ps -aq | xargs docker stop | xargs docker rm"
 
-# ---- Emacs GUI Environment & Shortcuts ----
-export EDITOR="emacsclient -nc -a ''"
-export VISUAL="emacsclient -nc -a ''"
-
-alias e='emacsclient -nc -a ""'
-alias et='emacsclient -nw -a ""'            # Open inside terminal
-alias ekill='emacsclient -e "(kill-emacs)"' # Stop running Emacs daemon
+# ---- Neovim ----
+export EDITOR=nvim
+export VISUAL=nvim
+alias e='nvim'
+alias et='nvim'
 
 # ---- ble.sh (must stay last) ----
 if [[ $- == *i* ]] && [[ -r ~/.local/share/blesh/ble.sh ]]; then

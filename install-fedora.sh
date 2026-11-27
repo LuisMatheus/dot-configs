@@ -20,7 +20,7 @@ CUR_DIR="$(
 RUN_UPDATE=true
 INSTALL_DOCKER=true
 INSTALL_K8S=true
-INSTALL_DOOM=true
+INSTALL_NVIM=true
 INSTALL_BLE=true
 INSTALL_FONTS=true
 RUN_AUTOGIT=true
@@ -36,7 +36,7 @@ while [[ "$#" -gt 0 ]]; do
 		echo "Skipping Docker (and Minikube)..."
 		;;
 	--skip-k8s) INSTALL_K8S=false ;;
-	--skip-doom | --skip-emacs) INSTALL_DOOM=false ;;
+	--skip-nvim) INSTALL_NVIM=false ;;
 	--skip-ble) INSTALL_BLE=false ;;
 	--skip-fonts) INSTALL_FONTS=false ;;
 	--skip-autogit) RUN_AUTOGIT=false ;;
@@ -48,7 +48,7 @@ while [[ "$#" -gt 0 ]]; do
 		echo "  --skip-update     Skip full system DNF update"
 		echo "  --skip-docker     Skip Docker installation (also skips k8s)"
 		echo "  --skip-k8s        Skip Minikube/Kubernetes setup"
-		echo "  --skip-doom       Skip Doom Emacs setup"
+		echo "  --skip-nvim       Skip Neovim configuration"
 		echo "  --skip-ble        Skip ble.sh setup"
 		echo "  --skip-fonts      Skip BigBlue Terminal Nerd Font setup"
 		echo "  --skip-autogit    Skip autogit sub-script"
@@ -92,9 +92,9 @@ PACKAGES=(
 	fd-find fzf bat libtool eza curl cmake lazygit
 )
 
-if [ "$INSTALL_DOOM" = true ]; then
-	# Added dependencies for Doom Emacs tools modules
-	PACKAGES+=(emacs ansible markdown python3-pytest shfmt ShellCheck)
+if [ "$INSTALL_NVIM" = true ]; then
+	# Dependencies for editor tooling
+	PACKAGES+=(ansible markdown python3-pytest shfmt ShellCheck)
 fi
 
 if [ "$INSTALL_DOCKER" = true ]; then
@@ -155,32 +155,18 @@ fi
 echo "Initializing submodules and creating symlinks..."
 git -C "$CUR_DIR" submodule update --init --recursive
 ln -sfvr .bashrc "$HOME_DIR/"
-ln -sfvr ./doom "$CONFIG_HOME/"
+
 
 # ==========================================
-# 6. Emacs & Shell Environments
+# 6. Neovim & Shell Environments
 # ==========================================
-if [ "$INSTALL_DOOM" = true ]; then
-	echo "Installing external linters and formatters for Doom..."
-	# Python tools
-	pip3 install --user black pipenv
-
-	# dockfmt
-	mkdir -p "$HOME_DIR/.local/bin"
-	if [ ! -f "$HOME_DIR/.local/bin/dockfmt" ]; then
-		echo "Downloading dockfmt..."
-		curl -sL https://github.com/jessfraz/dockfmt/releases/latest/download/dockfmt-linux-amd64 -o "$HOME_DIR/.local/bin/dockfmt"
-		chmod +x "$HOME_DIR/.local/bin/dockfmt"
+if [ "$INSTALL_NVIM" = true ]; then
+	mkdir -p "$CONFIG_HOME"
+	if [ -e "$CONFIG_HOME/nvim" ] && [ ! -L "$CONFIG_HOME/nvim" ]; then
+		mv "$CONFIG_HOME/nvim" "$CONFIG_HOME/nvim.backup.$(date +%s)"
 	fi
-
-	if [ ! -d "$CONFIG_HOME/emacs" ]; then
-		echo "Installing Doom Emacs..."
-		git clone --depth 1 https://github.com/doomemacs/doomemacs "$CONFIG_HOME/emacs"
-		"$CONFIG_HOME/emacs/bin/doom" install --force
-	else
-		echo "Doom Emacs already cloned. Syncing..."
-		"$CONFIG_HOME/emacs/bin/doom" sync
-	fi
+	ln -sfn "$CUR_DIR/nvim" "$CONFIG_HOME/nvim"
+	nvim --headless '+Lazy! install' +qa
 fi
 
 if [ "$INSTALL_BLE" = true ]; then
