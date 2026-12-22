@@ -17,7 +17,7 @@ INSTALL_FONTS=false
 INSTALL_ALACRITTY=false
 INSTALL_STARSHIP=false
 
-# Docker & Kubernetes are strictly false by default
+# Extra Docker and Kubernetes tools are opt-in.
 INSTALL_DOCKER=false
 INSTALL_K8S=false
 
@@ -27,13 +27,13 @@ Usage: $(basename "$0") [FLAGS]
 
 Flags:
   --all            Install standard configurations, tools, & OpenCode (default)
-  --nvim           Install/Configure Neovim and LazyVim only
+  --nvim           Set up Neovim and LazyVim in Docker
   --tools          Install core CLI tools (ripgrep, fd, eza, fzf, etc.)
   --opencode       Install OpenCode CLI
   --fonts          Install Nerd Fonts
   --alacritty      Install Alacritty terminal emulator
   --starship       Link Starship prompt config
-  --docker         Install Docker Desktop & lazydocker (Opt-in, default: false)
+  --docker         Install Docker Desktop & lazydocker (Neovim also requires Docker)
   --kubernetes     Install Kubernetes tooling: kubectl, minikube, helm (Opt-in, default: false)
   -h, --help       Show this help message
 EOF_USAGE
@@ -89,13 +89,6 @@ if ! command -v brew &>/dev/null; then
   eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)"
 fi
 
-# Sync and update repository Git submodules (Alacritty, etc.)
-if [[ -d "$SCRIPT_DIR/.git" ]]; then
-  info "Fetching and updating Git submodules..."
-  git -C "$SCRIPT_DIR" submodule update --init --recursive
-  ok "Git submodules up to date."
-fi
-
 # ------------------------------------------------------------------------------
 # Core CLI Tools & Dependencies
 # ------------------------------------------------------------------------------
@@ -111,7 +104,6 @@ if [[ "$INSTALL_TOOLS" == true ]]; then
     bat
     cmake
     starship
-    neovim
     bash
   )
 
@@ -171,6 +163,8 @@ fi
 # Alacritty Setup
 # ------------------------------------------------------------------------------
 if [[ "$INSTALL_ALACRITTY" == true ]]; then
+  mkdir -p "$HOME/.config"
+  git -C "$SCRIPT_DIR" submodule update --init --recursive -- alacritty
   info "Setting up Alacritty terminal..."
   if brew list --cask alacritty &>/dev/null || [[ -d "/Applications/Alacritty.app" ]]; then
     ok "Alacritty is already installed."
@@ -200,6 +194,7 @@ if [[ "$INSTALL_STARSHIP" == true ]]; then
   DOTFILES_STARSHIP="$SCRIPT_DIR/starship"
 
   if [[ -f "$DOTFILES_STARSHIP/starship.toml" ]]; then
+    mkdir -p "$HOME/.config"
     info "Linking dotfiles Starship config ($DOTFILES_STARSHIP/starship.toml -> ~/.config/starship.toml)..."
     if [[ -f "$HOME/.config/starship.toml" && ! -L "$HOME/.config/starship.toml" ]]; then
       mv "$HOME/.config/starship.toml" "$HOME/.config/starship.toml.backup.$(date +%s)"
@@ -209,17 +204,19 @@ if [[ "$INSTALL_STARSHIP" == true ]]; then
 fi
 
 # ------------------------------------------------------------------------------
-# Docker Setup (Opt-in)
+# Docker Setup
 # ------------------------------------------------------------------------------
-if [[ "$INSTALL_DOCKER" == true ]]; then
+if [[ "$INSTALL_DOCKER" == true ]] || { [[ "$INSTALL_NVIM" == true ]] && ! command -v docker &>/dev/null; }; then
   info "Setting up Docker Desktop..."
-  if brew list --cask docker &>/dev/null || [[ -d "/Applications/Docker.app" ]]; then
+  if brew list --cask docker-desktop &>/dev/null || [[ -d "/Applications/Docker.app" ]]; then
     ok "Docker Desktop is already installed."
   else
     info "Installing Docker Desktop via Homebrew Cask..."
-    brew install --cask docker
+    brew install --cask docker-desktop
   fi
+fi
 
+if [[ "$INSTALL_DOCKER" == true ]]; then
   info "Setting up lazydocker..."
   if brew list --formula lazydocker &>/dev/null; then
     ok "lazydocker is already installed."
@@ -255,15 +252,8 @@ fi
 # Neovim Setup
 # ------------------------------------------------------------------------------
 if [[ "$INSTALL_NVIM" == true ]]; then
-  if ! brew list --formula neovim &>/dev/null; then
-    brew install neovim
-  fi
-  mkdir -p "$HOME/.config"
-  if [[ -e "$HOME/.config/nvim" && ! -L "$HOME/.config/nvim" ]]; then
-    mv "$HOME/.config/nvim" "$HOME/.config/nvim.backup.$(date +%s)"
-  fi
-  ln -sfn "$SCRIPT_DIR/nvim" "$HOME/.config/nvim"
-  nvim --headless '+Lazy! install' +qa
+  bash "$SCRIPT_DIR/nvim-docker/install.sh"
+  info "Start Docker, then run nvim from your project. The launcher is in ~/.local/bin."
 fi
 
 # ------------------------------------------------------------------------------

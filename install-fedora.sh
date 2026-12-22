@@ -7,8 +7,7 @@ if [ "$EUID" -eq 0 ]; then
 	exit 1
 fi
 
-HOME_DIR="/home/$USER"
-CONFIG_HOME="$HOME_DIR/.config"
+HOME_DIR="$HOME"
 CUR_DIR="$(
 	cd -- "$(dirname "$0")" >/dev/null 2>&1
 	pwd -P
@@ -48,7 +47,7 @@ while [[ "$#" -gt 0 ]]; do
 		echo "  --skip-update     Skip full system DNF update"
 		echo "  --skip-docker     Skip Docker installation (also skips k8s)"
 		echo "  --skip-k8s        Skip Minikube/Kubernetes setup"
-		echo "  --skip-nvim       Skip Neovim configuration"
+		echo "  --skip-nvim       Skip containerized Neovim setup"
 		echo "  --skip-ble        Skip ble.sh setup"
 		echo "  --skip-fonts      Skip BigBlue Terminal Nerd Font setup"
 		echo "  --skip-autogit    Skip autogit sub-script"
@@ -72,8 +71,10 @@ if [ "$RUN_UPDATE" = true ]; then
 	sudo dnf update -y
 fi
 
-# Always enable lazygit repo as it is a core dependency
-sudo dnf copr enable atim/lazygit -y
+# Older Fedora releases may need COPR for the host lazygit command.
+if ! rpm -q lazygit >/dev/null 2>&1 && ! sudo dnf -q info --available lazygit >/dev/null 2>&1; then
+	sudo dnf copr enable atim/lazygit -y
+fi
 
 if [ "$INSTALL_DOCKER" = true ]; then
 	sudo curl -o /etc/yum.repos.d/docker-ce.repo https://download.docker.com/linux/fedora/docker-ce.repo
@@ -88,7 +89,7 @@ fi
 # ==========================================
 # Base packages that will always be installed
 PACKAGES=(
-	gcc neovim python3-pip unzip cifs-utils btop cargo rust ripgrep
+	gcc python3-pip unzip cifs-utils btop cargo rust ripgrep
 	fd-find fzf bat libtool eza curl cmake lazygit
 )
 
@@ -153,20 +154,15 @@ fi
 # 5. Core Dotfiles (Always Run)
 # ==========================================
 echo "Initializing submodules and creating symlinks..."
-git -C "$CUR_DIR" submodule update --init --recursive
-ln -sfvr .bashrc "$HOME_DIR/"
+git -C "$CUR_DIR" submodule update --init --recursive -- alacritty
+ln -sfvr "$CUR_DIR/.bashrc" "$HOME_DIR/"
 
 
 # ==========================================
 # 6. Neovim & Shell Environments
 # ==========================================
 if [ "$INSTALL_NVIM" = true ]; then
-	mkdir -p "$CONFIG_HOME"
-	if [ -e "$CONFIG_HOME/nvim" ] && [ ! -L "$CONFIG_HOME/nvim" ]; then
-		mv "$CONFIG_HOME/nvim" "$CONFIG_HOME/nvim.backup.$(date +%s)"
-	fi
-	ln -sfn "$CUR_DIR/nvim" "$CONFIG_HOME/nvim"
-	nvim --headless '+Lazy! install' +qa
+	bash "$CUR_DIR/nvim-docker/install.sh"
 fi
 
 if [ "$INSTALL_BLE" = true ]; then
@@ -237,6 +233,10 @@ if [ "$INSTALL_K8S" = true ]; then
 	else
 		echo "Minikube is already configured and running."
 	fi
+fi
+
+if [ "$INSTALL_NVIM" = true ]; then
+	echo "Open a new login session if Docker group membership was added, then run nvim from your project."
 fi
 
 echo "Setup script finished execution!"

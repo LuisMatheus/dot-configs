@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -euo pipefail
+unset CDPATH
+
+# Resolve the symlink installed in ~/.local/bin to find the Dockerfile.
+script="${BASH_SOURCE[0]}"
+while [[ -L "$script" ]]; do
+	link="$(readlink "$script")"
+	case "$link" in
+		/*) script="$link" ;;
+		*) script="$(dirname -- "$script")/$link" ;;
+	esac
+done
+dockerfile="$(dirname -- "$script")/Dockerfile"
+
+if ! command -v docker >/dev/null; then
+	printf 'Docker is required to run Neovim. Install Docker Engine or Docker Desktop.\n' >&2
+	exit 1
+fi
+if ! security_options="$(docker info --format '{{json .SecurityOptions}}')"; then
+	printf 'Start Docker and verify that your user can run docker info.\n' >&2
+	exit 1
+fi
+
+# Build once per Dockerfile revision. Keep build output away from Neovim stdout.
+read -r checksum size < <(cksum < "$dockerfile")
+image="dot-configs-nvim:fedora-$checksum-$size"
+if ! docker image inspect "$image" >/dev/null 2>&1; then
+	docker build --pull --tag "$image" - < "$dockerfile" >&2
+fi
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+data="${XDG_DATA_HOME:-$HOME/.local/share}/nvim-docker"
+mkdir -p -- "$config" "$data"
+config="$(cd -- "$config" && pwd -P)"
+data="$(cd -- "$data" && pwd -P)"
+
+workdir="$(pwd -P)"
+project="$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)"
+project="$(cd -- "$project" && pwd -P)"
+workspace="/workspace${workdir#"${project%/}"}"
+
+run=(--rm --interactive --workdir "$workspace" --env "TERM=${TERM:-xterm-256color}")
+
+bind_directory() {
+	local source="${1//\"/\"\"}"
+	run+=(--mount "type=bind,\"source=$source\",target=$2")
+}
+
+bind_directory "$config" /nvim-config/nvim
+bind_directory "$data" /nvim-home
+bind_directory "$project" /workspace
+
+uid="$(id -u)"
+if [[ "$(uname -s)" == Darwin ]]; then
+	# Git clones can contain refs that differ only by case. Keep plugin data on the Linux filesystem.
+	read -r data_checksum _ < <(printf '%s' "$data" | cksum)
+	volume="dot-configs-nvim-data-$uid-$data_checksum"
+	run+=(--mount "type=volume,source=$volume,target=/nvim-data" --env XDG_DATA_HOME=/nvim-data)
+fi
+
+if [[ -t 0 && -t 1 ]]; then
+	run+=(--tty)
+fi
+
+# Rootless Docker maps container UID 0 to the user running the daemon.
+if [[ "$security_options" != *name=rootless* ]]; then
+	run+=(--user "$uid:$(id -g)")
+fi
+# Use existing SELinux labels on bind-mounted projects and configuration.
+if [[ "$security_options" == *name=selinux* ]]; then
+	run+=(--security-opt label=disable)
+fi
+
+# Translate host paths such as those from Git, fzf or sudoedit.
+args=()
+for arg in "$@"; do
+	case "$arg" in
+		/*|..|../*|*/..|*/../*)
+			if [[ -d "$arg" ]]; then
+				directory="$arg"
+				file=""
+			else
+				directory="$(dirname -- "$arg")"
+				file="/$(basename -- "$arg")"
+			fi
+			if directory="$(cd -- "$directory" 2>/dev/null && pwd -P)"; then
+				case "$directory/" in
+					"${project%/}/"*) arg="/workspace${directory#"${project%/}"}$file" ;;
+					*)
+						mount="/nvim-files/${#args[@]}"
+						bind_directory "$directory" "$mount"
+						arg="$mount$file"
+						;;
+				esac
+			fi
+			;;
+	esac
+	args+=("$arg")
+done
+
+exec docker run "${run[@]}" "$image" ${args[@]+"${args[@]}"}
